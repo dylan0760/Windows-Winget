@@ -1,6 +1,6 @@
 # Included applications
 
-Windows Toolbox 1.0.35 includes the following 115 applications. Unless another source is shown, applications are installed using the listed WinGet package identifier.
+Windows Toolbox 1.0.36 includes the following 116 applications. Unless another source is shown, applications are installed using the listed WinGet package identifier.
 
 [Return to the main README](README.md) · [Windows Tweaks](WINDOWS-TWEAKS.md) · [Config](CONFIG.md) · [Legacy Panels](LEGACY-PANELS.md)
 
@@ -47,7 +47,7 @@ Choosing a preset replaces the current selection with that preset's applications
 - **WinGet:** Most applications use an exact package ID with silent, non-interactive installation and automatic package/source agreement acceptance. Windows Toolbox checks that WinGet is available before starting a batch that requires it.
 - **Microsoft Store:** ChatGPT Desktop and WhatsApp use WinGet with the `msstore` source.
 - **GitHub releases:** LRCGET, Voxa Client, Voxa Server, and ArtCraft applications use the newest stable matching x64 MSI. Drafts and prereleases are skipped, the downloaded byte count is checked against GitHub's asset metadata, Windows Installer runs silently, and the temporary MSI is removed.
-- **Chocolatey:** NVIDIA App uses `nvidia-app`. Windows Toolbox checks for `choco`; if missing, it runs Chocolatey's official HTTPS PowerShell bootstrap, verifies that Chocolatey is available, and then runs `choco install nvidia-app --yes --no-progress --limit-output`.
+- **Chocolatey:** OpenCode Desktop uses `opencode-desktop` and NVIDIA App uses `nvidia-app`. If `choco` is missing, Windows Toolbox runs Chocolatey's official HTTPS PowerShell bootstrap and verifies the installation. It then runs `choco install <package-id> --yes --no-progress --limit-output` for each selected Chocolatey package.
 
 The application itself runs with Administrator rights. Internet access is required for package metadata and downloads. A package can still fail because of network access, vendor installer behaviour, an unavailable source, platform compatibility, or a pending restart.
 
@@ -61,6 +61,7 @@ Windows Toolbox checks the repository's latest stable GitHub release when it sta
 
 - ChatGPT Desktop — Microsoft Store (`9NT1R1C2HH7J`)
 - Claude Desktop — `Anthropic.Claude`
+- OpenCode Desktop — Chocolatey (`opencode-desktop`)
 
 ## ArtCraft
 

@@ -81,6 +81,7 @@ pub const PACKAGES: &[Package] = &[
         chocolatey_id: None,
     },
     package!("Claude Desktop", "Anthropic.Claude", "AI assistants"),
+    chocolatey_package!("OpenCode Desktop", "opencode-desktop", "AI assistants"),
     artcraft_package!("PhotoCraft", "photocraft"),
     artcraft_package!("VectorCraft", "vectorcraft"),
     artcraft_package!("FilmCraft", "filmcraft"),
@@ -361,7 +362,7 @@ mod tests {
     }
 
     #[test]
-    fn ai_desktop_packages_use_expected_winget_sources() {
+    fn ai_desktop_packages_use_expected_sources() {
         let chatgpt = PACKAGES
             .iter()
             .find(|package| package.name == "ChatGPT Desktop")
@@ -375,6 +376,16 @@ mod tests {
             .expect("Claude Desktop is missing");
         assert_eq!(claude.id, "Anthropic.Claude");
         assert_eq!(claude.source, None);
+
+        let opencode = PACKAGES
+            .iter()
+            .find(|package| package.name == "OpenCode Desktop")
+            .expect("OpenCode Desktop is missing");
+        assert_eq!(opencode.category, "AI assistants");
+        assert_eq!(opencode.id, "choco:opencode-desktop");
+        assert_eq!(opencode.source, None);
+        assert_eq!(opencode.github_release, None);
+        assert_eq!(opencode.chocolatey_id, Some("opencode-desktop"));
     }
 
     #[test]

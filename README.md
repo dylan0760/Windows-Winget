@@ -4,7 +4,7 @@ A native Windows desktop toolbox for installing curated programs and managing us
 
 ## Included applications
 
-Windows Toolbox currently includes 115 applications across 20 categories. [View the complete application catalogue](PROGRAMS.md) for names, categories, package identifiers, and installation sources.
+Windows Toolbox currently includes 116 applications across 20 categories. [View the complete application catalogue](PROGRAMS.md) for names, categories, package identifiers, and installation sources.
 
 ## Tab guides
 
@@ -21,7 +21,7 @@ Windows Toolbox currently includes 115 applications across 20 categories. [View 
 
 ## Install and open
 
-Run `target/wix/Windows-Toolbox-1.0.35-x64.msi`. During setup, the installer displays a checked-by-default **Create a desktop shortcut** checkbox; clear it if you do not want the desktop shortcut. The installer always creates `Windows Toolbox.lnk` in the all-users Start-menu Programs folder. After a successful first-time installation, the final page displays a checked-by-default **Launch Windows Toolbox** option; selecting **Finish** launches the installed app after setup has completed, and clearing the checkbox leaves it closed. Windows then displays a UAC prompt because the application manifest requires Administrator privileges. Cancelling that prompt or a launch failure does not roll back the completed installation.
+Run `target/wix/Windows-Toolbox-1.0.36-x64.msi`. During setup, the installer displays a checked-by-default **Create a desktop shortcut** checkbox; clear it if you do not want the desktop shortcut. The installer always creates `Windows Toolbox.lnk` in the all-users Start-menu Programs folder. After a successful first-time installation, the final page displays a checked-by-default **Launch Windows Toolbox** option; selecting **Finish** launches the installed app after setup has completed, and clearing the checkbox leaves it closed. Windows then displays a UAC prompt because the application manifest requires Administrator privileges. Cancelling that prompt or a launch failure does not roll back the completed installation.
 
 The application uses DirectX 12 and can fall back to a software adapter on virtual machines. If graphics initialization still fails, it displays an error and writes a diagnostic file to:
 
@@ -47,11 +47,13 @@ winget install --id Spotify.Spotify --exact --silent --disable-interactivity --a
 
 Store packages can specify `source: Some("msstore")`; see the WhatsApp entry for an example. Run the tests after modifying the catalogue because they check for duplicate package IDs and invalid preset references.
 
-The **AI assistants** category includes ChatGPT Desktop from Microsoft Store and Claude Desktop from the WinGet community source.
+The **AI assistants** category includes ChatGPT Desktop from Microsoft Store, Claude Desktop from the WinGet community source, and OpenCode Desktop from Chocolatey (`choco install opencode-desktop`).
 
 The **Office** category includes Joplin using the `Joplin.Joplin` WinGet package.
 
-The **Game launchers** category includes NVIDIA App using Chocolatey's `nvidia-app` package, and the Gaming setup preset selects it automatically. Before running `choco install nvidia-app`, Windows Toolbox detects whether Chocolatey is available. When it is missing, the application runs Chocolatey's official PowerShell bootstrap command, verifies that `choco` is now available, and then continues. Existing Chocolatey installations are left unchanged.
+The **Game launchers** category includes NVIDIA App using Chocolatey's `nvidia-app` package, and the Gaming setup preset selects it automatically.
+
+Before installing either Chocolatey package, Windows Toolbox checks for `choco`. If it is missing, the application runs Chocolatey's official PowerShell bootstrap and verifies that `choco` is available before continuing. Existing Chocolatey installations are left unchanged.
 
 The **Media** category includes LRCGET. It checks the official `tranxuanthang/lrcget` GitHub releases at install time, skips drafts and prereleases, downloads the latest `*_x64_en-US.msi`, verifies its byte size against GitHub's metadata, installs it silently, and removes the temporary MSI. This entry does not require WinGet.
 
