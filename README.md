@@ -1,80 +1,92 @@
 # Windows Toolbox
 
-A native Windows desktop toolbox for installing curated programs and managing useful Windows settings. The application is written in Rust and distributed as a 64-bit MSI.
+Windows Toolbox lets you install [116 applications across 20 categories](PROGRAMS.md), change Windows settings, enable optional features, and open classic Control Panel tools. It runs on 64-bit Windows 10 and Windows 11.
 
-## Included applications
+**[Download Windows Toolbox 1.0.36 (x64 MSI)](https://github.com/dylan0760/Windows-Winget/releases/download/Windows-Toolbox-1.0.36/Windows-Toolbox-1.0.36-x64.msi)** · [Latest release](https://github.com/dylan0760/Windows-Winget/releases/latest) · [Application catalogue](PROGRAMS.md#application-catalogue)
 
-Windows Toolbox currently includes 116 applications across 20 categories. [View the complete application catalogue](PROGRAMS.md) for names, categories, package identifiers, and installation sources.
-
-## Tab guides
-
-- [Programs](PROGRAMS.md) — searching, selecting, presets, installer sources, automatic Chocolatey setup, and the complete application catalogue.
-- [Windows Tweaks](WINDOWS-TWEAKS.md) — appearance, Explorer preferences, Game Mode, mouse acceleration, display refresh rates, Jumbo Frames, and PowerShell execution policy.
-- [Config](CONFIG.md) — Windows optional features, feature-state detection, NFS configuration, WSL, Hyper-V, Sandbox, .NET Framework, and Autologon.
-- [Legacy Panels](LEGACY-PANELS.md) — every classic Windows panel that can be opened and the built-in Windows command used for it.
-
-## Requirements
-
-- Windows 10 or Windows 11, 64-bit
-- [App Installer](https://apps.microsoft.com/detail/9nblggh4nns1), which provides `winget`
-- Internet access while installing selected programs
+**New in 1.0.36:** [OpenCode Desktop](#install-opencode-desktop) joins ChatGPT Desktop and Claude Desktop under [Programs → AI assistants](PROGRAMS.md#ai-assistants).
 
 ## Install and open
 
-Run `target/wix/Windows-Toolbox-1.0.36-x64.msi`. During setup, the installer displays a checked-by-default **Create a desktop shortcut** checkbox; clear it if you do not want the desktop shortcut. The installer always creates `Windows Toolbox.lnk` in the all-users Start-menu Programs folder. After a successful first-time installation, the final page displays a checked-by-default **Launch Windows Toolbox** option; selecting **Finish** launches the installed app after setup has completed, and clearing the checkbox leaves it closed. Windows then displays a UAC prompt because the application manifest requires Administrator privileges. Cancelling that prompt or a launch failure does not roll back the completed installation.
+1. Run the downloaded MSI. Setup adds Windows Toolbox to the Start menu for all users. Clear **Create a desktop shortcut** if you only want the Start menu entry.
+2. On the first installation, leave **Launch Windows Toolbox** checked and select **Finish** to open the app.
+3. Approve the Windows administrator prompt. If you cancel it, you can still open Windows Toolbox from the Start menu later.
 
-The application uses DirectX 12 and can fall back to a software adapter on virtual machines. If graphics initialization still fails, it displays an error and writes a diagnostic file to:
+**Already installed?** Select **Check for updates** in the footer, then **Install update** when a newer version appears.
 
-```text
-%LOCALAPPDATA%\Windows Toolbox\startup-error.log
+## Included applications
+
+In **Programs**, search by name, category, or package ID. Check the apps you want, or choose **Basic install** or **Gaming setup** to replace your selection with a [preset](PROGRAMS.md#presets). Windows Toolbox installs the selected apps one at a time.
+
+Downloads require internet access. For WinGet and Microsoft Store packages, install or update [App Installer](https://apps.microsoft.com/detail/9nblggh4nns1) to get `winget`. Chocolatey and GitHub release packages can be installed without WinGet.
+
+### Install OpenCode Desktop
+
+1. Open **Programs → AI assistants** or search for `opencode`.
+2. Check **OpenCode Desktop**. To install it alone, make sure the count reads **1 selected**. Searching keeps earlier selections, even when they are hidden.
+3. Click **Install selected**. Expand **OpenCode Desktop** under **Installation results** to see the installer output.
+
+Windows Toolbox uses the [OpenCode Desktop package on Chocolatey](https://community.chocolatey.org/packages/opencode-desktop). If `choco` is missing, Windows Toolbox runs Chocolatey's official PowerShell installer and verifies the installation. It then runs this command automatically:
+
+```powershell
+choco install opencode-desktop --yes --no-progress --limit-output
 ```
 
-The running application version is always shown at the bottom right. A clickable **GitHub** icon beside **Check for updates** opens the Windows Toolbox repository in the default browser. On startup, Windows Toolbox checks the latest stable GitHub release in `dylan0760/Windows-Winget`. It reads the semantic version from an asset named `Windows-Toolbox-X.Y.Z-x64.msi`, which supports the repository's `Latest` release tag. If the asset is newer, the **Install update** button downloads the official release MSI inside the app, checks its reported byte size and MSI header, closes Windows Toolbox, and opens Windows Installer. The updater waits for Windows Installer to finish before removing the temporary MSI, and retains a verbose `.log` beside it if installation fails. The footer also provides a manual update check.
+## Tab guides
+
+| Tab | What you can do |
+| --- | --- |
+| [Programs](PROGRAMS.md) | Browse the catalogue, select a preset, and review each app's installation results. |
+| [Windows Tweaks](WINDOWS-TWEAKS.md) | Adjust appearance, Explorer, Game Mode, mouse acceleration, refresh rates, Jumbo Frames, and PowerShell execution policy. |
+| [Config](CONFIG.md) | Enable WSL, Hyper-V, Windows Sandbox, and .NET Framework features, configure NFS, or run Microsoft Autologon. |
+| [Legacy Panels](LEGACY-PANELS.md) | Open classic Control Panel tools and Windows management dialogs. |
+
+## Updates and troubleshooting
+
+Windows Toolbox checks the latest stable GitHub release at startup. The footer shows your version, a manual update check, and a **GitHub** link to this repository.
+
+- **Updating:** Windows Toolbox reads the version from `Windows-Toolbox-X.Y.Z-x64.msi`. When you select **Install update**, the updater downloads the MSI, checks its size and header, closes Windows Toolbox, and starts Windows Installer.
+- **If an update fails:** Look for `Windows-Toolbox-Update-*.msi.log` in `%TEMP%`. The updater keeps this log and removes the temporary MSI after Windows Installer finishes.
+- **If the app fails to start:** Windows Toolbox uses DirectX 12 and can fall back to software rendering. If graphics initialisation fails, check `%LOCALAPPDATA%\Windows Toolbox\startup-error.log`.
 
 ## Add or change programs
 
-Edit `src/catalog.rs`. Each normal entry contains the display name, exact WinGet package ID, and category:
+The catalogue lives in [src/catalog.rs](src/catalog.rs). Entries specify a display name, package ID, and category. Keep each category's entries together so they appear under one heading.
 
 ```rust
 package!("Spotify", "Spotify.Spotify", "Media"),
+chocolatey_package!("OpenCode Desktop", "opencode-desktop", "AI assistants"),
 ```
 
-The launcher runs the equivalent of:
+For a WinGet entry such as Spotify, Windows Toolbox runs:
 
 ```powershell
 winget install --id Spotify.Spotify --exact --silent --disable-interactivity --accept-package-agreements --accept-source-agreements
 ```
 
-Store packages can specify `source: Some("msstore")`; see the WhatsApp entry for an example. Run the tests after modifying the catalogue because they check for duplicate package IDs and invalid preset references.
+- **WinGet:** Use the exact package ID, such as `Joplin.Joplin` for Joplin.
+- **Microsoft Store:** Set `source: Some("msstore")`, as in the ChatGPT Desktop and WhatsApp entries.
+- **Chocolatey:** Pass the plain package ID to `chocolatey_package!`. It adds the `choco:` prefix shown in the catalogue. The **Gaming setup** preset uses `choco:nvidia-app` for NVIDIA App.
+- **GitHub releases:** Specify the repository and MSI filename pattern. See [ArtCraft](PROGRAMS.md#artcraft), [Voxa Client and Server](PROGRAMS.md#communication), and [LRCGET](PROGRAMS.md#media) for examples.
 
-The **AI assistants** category includes ChatGPT Desktop from Microsoft Store, Claude Desktop from the WinGet community source, and OpenCode Desktop from Chocolatey (`choco install opencode-desktop`).
+For GitHub packages, Windows Toolbox checks the 20 most recent releases and selects the newest stable release with a matching x64 MSI. It checks the file size against GitHub's metadata, installs the package silently, and deletes the temporary MSI. GitHub API rate limits apply.
 
-The **Office** category includes Joplin using the `Joplin.Joplin` WinGet package.
-
-The **Game launchers** category includes NVIDIA App using Chocolatey's `nvidia-app` package, and the Gaming setup preset selects it automatically.
-
-Before installing either Chocolatey package, Windows Toolbox checks for `choco`. If it is missing, the application runs Chocolatey's official PowerShell bootstrap and verifies that `choco` is available before continuing. Existing Chocolatey installations are left unchanged.
-
-The **Media** category includes LRCGET. It checks the official `tranxuanthang/lrcget` GitHub releases at install time, skips drafts and prereleases, downloads the latest `*_x64_en-US.msi`, verifies its byte size against GitHub's metadata, installs it silently, and removes the temporary MSI. This entry does not require WinGet.
-
-The **Communication** category includes Voxa Client and Voxa Server. They check the official `dylan0760/voxa-client` and `dylan0760/voxa-server` GitHub releases at install time, skip drafts and prereleases, download the latest `Voxa-*-x64.msi` or `Voxa-Server-*-x64.msi`, verify its byte size against GitHub's metadata, install it silently, and remove the temporary MSI. These entries do not require WinGet.
-
-The **ArtCraft** category contains 18 `storytold` repositories, including TextureCraft, Craft Anything, MaterialCraft, and AniCraft, plus SolidCraft from `tangency-labs/solidcraft` and MailCraft from `UCS-Care-Group/mailcraft`. For each selected entry, the launcher checks the 20 most recent GitHub releases, skips drafts and prereleases, downloads the newest matching x64 MSI, verifies its byte size against GitHub's metadata, installs it silently with Windows Installer, and deletes the temporary MSI. SolidCraft and MailCraft specifically select the versioned `solidcraft-*-windows-x64.msi` and `mailcraft-*-windows-x64.msi` assets. These entries do not require WinGet. GitHub API rate limits still apply.
+Run `cargo test --all-targets` after editing the catalogue to check for duplicate IDs, incorrect package sources, and invalid preset references.
 
 ## Build
 
-Install a stable 64-bit Rust toolchain and WiX Toolset 3.x. The repository's build script can use the bundled WiX binaries in `build-tools/wix314`:
+To build Windows Toolbox on Windows, install a stable 64-bit Rust toolchain and WiX Toolset 3.x. From the project root, run:
 
 ```powershell
 cargo test --all-targets
 cargo build --release
-.\scripts\build-msi.ps1 -SkipBuild -WixBin .\build-tools\wix314
+.\scripts\build-msi.ps1 -SkipBuild
 ```
 
-The MSI embeds `assets/app.ico` in the executable, Programs and Features entry, Start-menu shortcut, and optional desktop shortcut. Generated Rust and WiX intermediates under `target` are disposable; only the finished executable and MSI are retained in the shared project folder.
+If WiX is in a custom location, pass its binary directory to the script, for example `-WixBin .\build-tools\wix314`. The build produces `target/release/windows-toolbox.exe` and `target/wix/Windows-Toolbox-1.0.36-x64.msi`. Both the executable and installer use `assets/app.ico`.
 
 ## License
 
-Windows Toolbox is source available rather than open source. Official unmodified binary releases are free to install and use for personal or internal business purposes, but the source code may not be copied, redistributed, incorporated into another project, or used to create modified forks or derivative versions without prior written permission. See [LICENSE](LICENSE) for the complete terms.
+Windows Toolbox uses a [source-available license](LICENSE). Official, unmodified binary releases are free to install and use for personal or internal business purposes. Copying, modifying, or redistributing the source code, creating forks, or incorporating the code into another project requires prior written permission.
 
 Copies and versions previously distributed under the MIT License retain the permissions already granted to their recipients; the current license cannot retroactively withdraw those rights.
